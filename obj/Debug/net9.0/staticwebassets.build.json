@@ -1,0 +1,12 @@
+{
+  "Version": 1,
+  "Hash": "msh9LMkawvaLdBUWtrDn8zwOzIeNnptQLCRYRV9DaVc=",
+  "Source": "QueueXrayApi",
+  "BasePath": "_content/QueueXrayApi",
+  "Mode": "Default",
+  "ManifestType": "Build",
+  "ReferencedProjectsConfiguration": [],
+  "DiscoveryPatterns": [],
+  "Assets": [],
+  "Endpoints": []
+}
