@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("QueueXrayApi")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+03003a635ba8b91fd2f7bcf4d8673ddb9752ec12")]
 [assembly: System.Reflection.AssemblyProductAttribute("QueueXrayApi")]
 [assembly: System.Reflection.AssemblyTitleAttribute("QueueXrayApi")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

@@ -442,18 +442,47 @@ namespace QueueXrayApi.Controllers
             try
             {
                 var patientVisit = await _service.GetPatientVisitsAsync(hn);
-                
+
                 if (patientVisit == null)
                 {
                     return NotFound($"ไม่พบข้อมูลสำหรับ HN: {hn}");
                 }
-                
+
                 return Ok(patientVisit);
             }
             catch (Exception ex)
             {
                 return StatusCode(500, $"เกิดข้อผิดพลาด: {ex.Message}");
             }
+        }
+        [HttpPut("ShowQueue/{id}")]
+        public async Task<IActionResult> ShowQueue(int id, [FromBody] ShowQueueUpdateDto ShowQueueUpdateDto)
+        {
+            try
+            {
+                var updated = await _service.UpdateShowQueue(id, ShowQueueUpdateDto.QueueDep);
+
+                // แจ้งเตือนการอัปเดตผ่าน SignalR
+                await _hubContext.Clients.All.SendAsync("QueueShowQueue",
+                    new
+                    {
+                        Id = id,
+                        QueueDep = ShowQueueUpdateDto.QueueDep,
+                        UpdatedAt = DateTime.Now
+                    });
+
+                return Ok(updated);
+            }
+            catch (InvalidOperationException ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+        }
+        [HttpGet("GetShowQueue/{queueNo}")] // ใช้สำหรับ HTTP GET แบบไม่มีพารามิเตอร์
+        public async Task<ActionResult<QueuePatient[]>> GetShowQueue(int queueNo)
+        {
+            var queuePatient = await _service.GetShowQueueAsync(queueNo); // เรียก service เพื่อดึงข้อมูล
+            return Ok(queuePatient); // ส่งข้อมูลกลับแบบ 200 OK
         }
     }
 }

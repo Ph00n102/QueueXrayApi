@@ -140,6 +140,7 @@ public class QueueService
             .OrderByDescending(p => p.CreatedAt)
             .ToArrayAsync();
     }
+
     public async Task<QueuePatient[]> GetQueueDepartmentbyNameHxS2Async(string queueName)
     {
         return await _context.QueuePatients
@@ -501,7 +502,7 @@ public class QueueService
     {
         return await _context.QueuePatients
             .AsNoTracking()
-            .Where(q => q.CreatedAt.HasValue && q.CreatedAt.Value.Date == date.Date  && q.StatusHx == 1)
+            .Where(q => q.CreatedAt.HasValue && q.CreatedAt.Value.Date == date.Date && q.StatusHx == 1)
             .OrderByDescending(p => p.CreatedAt)
             .ToArrayAsync();
     }
@@ -509,7 +510,7 @@ public class QueueService
     {
         return await _context.QueuePatients
             .AsNoTracking()
-            .Where(q => q.CreatedAt.HasValue && q.CreatedAt.Value.Date == date.Date  && q.Status == 1)
+            .Where(q => q.CreatedAt.HasValue && q.CreatedAt.Value.Date == date.Date && q.Status == 1)
             .OrderByDescending(p => p.CreatedAt)
             .ToArrayAsync();
     }
@@ -517,27 +518,58 @@ public class QueueService
     public async Task<PatientVisit> GetPatientVisitsAsync(string hn)
     {
         return await (from pt in _context1.Patients
-                    join o in _context1.Ovsts on pt.Hn equals o.Hn into ovstJoin
-                    from o in ovstJoin.DefaultIfEmpty()
-                    join p in _context1.Pttypes on o.Pttype equals p.Pttype1 into pttypeJoin
-                    from p in pttypeJoin.DefaultIfEmpty()
-                    where pt.Hn == hn
-                    orderby o.Vstdate descending
-                    select new PatientVisit
-                    {
-                        Cid = pt.Cid,
-                        Pname = pt.Pname,
-                        Fname = pt.Fname,
-                        Lname = pt.Lname,
-                        Sex = pt.Sex,
-                        Name = p.Name,
-                        Birthday = pt.Birthday,
-                        Pttype = o.Pttype,
-                        PttypeCode = p.Pttype1,
-                        Vstdate = o.Vstdate,
-                        Vsttime = o.Vsttime
-                    })
+                      join o in _context1.Ovsts on pt.Hn equals o.Hn into ovstJoin
+                      from o in ovstJoin.DefaultIfEmpty()
+                      join p in _context1.Pttypes on o.Pttype equals p.Pttype1 into pttypeJoin
+                      from p in pttypeJoin.DefaultIfEmpty()
+                      where pt.Hn == hn
+                      orderby o.Vstdate descending
+                      select new PatientVisit
+                      {
+                          Cid = pt.Cid,
+                          Pname = pt.Pname,
+                          Fname = pt.Fname,
+                          Lname = pt.Lname,
+                          Sex = pt.Sex,
+                          Name = p.Name,
+                          Birthday = pt.Birthday,
+                          Pttype = o.Pttype,
+                          PttypeCode = p.Pttype1,
+                          Vstdate = o.Vstdate,
+                          Vsttime = o.Vsttime
+                      })
                     .AsNoTracking()
                     .FirstOrDefaultAsync();
+    }
+
+    public async Task<QueuePatient> UpdateShowQueue(int id, int newStatus)
+    {
+        var existing = await _context.QueuePatients.FindAsync(id);
+        if (existing == null)
+            throw new InvalidOperationException("Queue patient not found");
+
+        existing.QueueDep = newStatus;
+        await _context.SaveChangesAsync();
+
+        // แจ้งเตือนการอัปเดตผ่าน Hub ที่ถูกต้อง
+        await _hubContext.Clients.All.SendAsync("QueueShowQueue",
+            new
+            {
+                Id = id,
+                QueueDep = newStatus,
+                UpdatedAt = DateTime.Now
+            });
+
+        // แจ้งเตือนการอัปเดต
+        await NotifyQueueUpdate($"Queue {id} history status updated to {newStatus}");
+        return existing;
+    }
+    public async Task<QueuePatient[]> GetShowQueueAsync(int queueNo)
+    {
+        return await _context.QueuePatients
+            .AsNoTracking()
+            .Where(q => q.QueueDep == queueNo && q.Status == null && q.StatusHx == 1 && q.CreatedAt.HasValue && q.CreatedAt.Value.Date == DateTime.Today)
+            .OrderBy(p => p.Id)
+            .ToArrayAsync();
     }
 }

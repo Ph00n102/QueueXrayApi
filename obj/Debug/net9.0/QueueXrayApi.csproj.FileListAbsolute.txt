@@ -134,3 +134,4 @@ D:\QueueXrayApi\obj\Debug\net9.0\refint\QueueXrayApi.dll
 D:\QueueXrayApi\obj\Debug\net9.0\QueueXrayApi.pdb
 D:\QueueXrayApi\obj\Debug\net9.0\QueueXrayApi.genruntimeconfig.cache
 D:\QueueXrayApi\obj\Debug\net9.0\ref\QueueXrayApi.dll
+D:\QueueXrayApi\obj\Debug\net9.0\QueueXrayApi.sourcelink.json

@@ -58,5 +58,6 @@ app.MapHub<QueueHub>("/queuehub");
 app.MapHub<DisplayHub>("/displayhub");
 app.MapHub<PrescriptionReceiptHub>("/prescriptionreceipthub");
 
+app.Urls.Add("http://*:80");
 
 app.Run();
